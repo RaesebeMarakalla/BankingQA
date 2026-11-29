@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using BankingApp;
@@ -7,39 +8,36 @@ namespace BankingApp.Tests;
 [TestFixture]
 public class BankAccountTests
 {
+    private BankAccount _account = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _account = new BankAccount(1000m);
+    }
+
     [Test]
     public void Deposit_ValidAmount_IncreasesBalance()
     {
-        // Arrange
-        BankAccount account = new BankAccount(500m);
-
         // Act
-        account.Deposit(200m);
+        _account.Deposit(200m);
 
         // Assert
-        Assert.That(account.Balance, Is.EqualTo(700m));
+        Assert.That(_account.Balance, Is.EqualTo(1200m));
     }
 
     [Test]
     public void Deposit_ZeroAmount_ThrowsException()
     {
-        // Arrange
-        BankAccount account = new BankAccount(500m);
-
-        // Act and Assert
         Assert.Throws<ArgumentException>(
-            () => account.Deposit(0m));
+            () => _account.Deposit(0m));
     }
 
     [Test]
     public void Deposit_NegativeAmount_ThrowsException()
     {
-        // Arrange
-        BankAccount account = new BankAccount(500m);
-
-        // Act and Assert
         Assert.Throws<ArgumentException>(
-            () => account.Deposit(-100m));
+            () => _account.Deposit(-100m));
     }
 
     [Test]
@@ -49,73 +47,47 @@ public class BankAccountTests
             () => new BankAccount(-500m));
     }
 
+    [Test]
+    public void Withdraw_ValidAmount_DecreasesBalance()
+    {
+        _account.Withdraw(300m);
 
-[Test]
-public void Withdraw_ValidAmount_DecreasesBalance()
-{
-    // Arrange
-    BankAccount account = new BankAccount(1000m);
-
-    // Act
-    account.Withdraw(300m);
-
-    // Assert
-    Assert.That(account.Balance, Is.EqualTo(700m));
-}
+        Assert.That(_account.Balance, Is.EqualTo(700m));
+    }
 
     [Test]
     public void Withdraw_ExactBalance_SetsBalanceToZero()
     {
-        // Arrange
-        BankAccount account = new BankAccount(1000m);
+        _account.Withdraw(1000m);
 
-        // Act
-        account.Withdraw(1000m);
-
-        // Assert
-        Assert.That(account.Balance, Is.EqualTo(0m));
+        Assert.That(_account.Balance, Is.EqualTo(0m));
     }
 
     [Test]
     public void Withdraw_InsufficientFunds_ThrowsException()
     {
-        // Arrange
-        BankAccount account = new BankAccount(1000m);
-
-        // Act and Assert
         Assert.Throws<InvalidOperationException>(
-            () => account.Withdraw(1500m));
+            () => _account.Withdraw(1500m));
     }
 
     [Test]
     public void Withdraw_ZeroAmount_ThrowsException()
     {
-        // Arrange
-        BankAccount account = new BankAccount(1000m);
-
-        // Act and Assert
         Assert.Throws<ArgumentException>(
-            () => account.Withdraw(0m));
+            () => _account.Withdraw(0m));
     }
 
     [Test]
     public void Withdraw_NegativeAmount_ThrowsException()
     {
-        // Arrange
-        BankAccount account = new BankAccount(1000m);
-
-        // Act and Assert
         Assert.Throws<ArgumentException>(
-            () => account.Withdraw(-200m));
+            () => _account.Withdraw(-200m));
     }
-
-
 
     [TestCase(500, 100, 600)]
     [TestCase(500, 200, 700)]
     [TestCase(500, 500, 1000)]
     [TestCase(500, 1000, 1500)]
-    [Test]
     public void Deposit_ShouldReturnCorrectBalance(
         decimal initialBalance,
         decimal depositAmount,
@@ -131,12 +103,12 @@ public void Withdraw_ValidAmount_DecreasesBalance()
         Assert.That(account.Balance, Is.EqualTo(expectedBalance));
     }
 
-
     private static IEnumerable<TestCaseData> BoundaryWithdrawalCases()
     {
         yield return new TestCaseData(1000m, 999.99m, 0.01m);
         yield return new TestCaseData(1000m, 1000m, 0m);
     }
+
     [TestCase(1000, 100, 900)]
     [TestCase(1000, 300, 700)]
     [TestCase(1000, 500, 500)]
@@ -157,37 +129,12 @@ public void Withdraw_ValidAmount_DecreasesBalance()
         Assert.That(account.Balance, Is.EqualTo(expectedBalance));
     }
 
-
     [TestCase(0)]
     [TestCase(-100)]
     [TestCase(-500)]
-    public void Withdraw_InvalidAmount_ThrowsException(
-        decimal amount)
+    public void Withdraw_InvalidAmount_ThrowsException(decimal amount)
     {
-        // Arrange
-        BankAccount account = new BankAccount(1000m);
-
-        // Act and Assert
         Assert.Throws<ArgumentException>(
-            () => account.Withdraw(amount));
+            () => _account.Withdraw(amount));
     }
-
-  
-    public void Withdraw_BoundaryValues_ReturnsCorrectBalance(
-        decimal initialBalance,
-        decimal withdrawalAmount,
-        decimal expectedBalance)
-    {
-        // Arrange
-        BankAccount account = new BankAccount(initialBalance);
-
-        // Act
-        account.Withdraw(withdrawalAmount);
-
-        // Assert
-        Assert.That(account.Balance, Is.EqualTo(expectedBalance));
-    }
-
-
-
 }
