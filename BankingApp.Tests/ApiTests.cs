@@ -118,4 +118,19 @@ public class ApiTests
 
         Assert.That(returnedBody, Is.EqualTo(postData.body));
     }
+
+    [Test]
+    public async Task CreatePost_EmptyBody_ObservesApiResponse()
+    {
+        // Arrange
+        var client = new RestClient(
+            "https://jsonplaceholder.typicode.com");
+
+        var request = new RestRequest("/posts", Method.Post);
+        // Act
+        RestResponse response = await client.ExecuteAsync(request);
+
+        Console.WriteLine($"Status code: {response.StatusCode}");
+        Console.WriteLine($"Response body: {response.Content}");
+    }
 }
