@@ -129,8 +129,42 @@ public class ApiTests
         var request = new RestRequest("/posts", Method.Post);
         // Act
         RestResponse response = await client.ExecuteAsync(request);
-
+        // Investigate
         Console.WriteLine($"Status code: {response.StatusCode}");
         Console.WriteLine($"Response body: {response.Content}");
+    }
+
+    [Test]
+    public async Task Get_InvalidEndpoint_ReturnsNotFound()
+    {
+        // Arrange
+        var client = new RestClient(
+            "https://jsonplaceholder.typicode.com");
+
+        var request = new RestRequest(
+            "/invalid-endpoint", Method.Get);
+
+            // Act
+        RestResponse response = await client.ExecuteAsync(request);
+
+        Assert.That(response.StatusCode,
+        Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
+    [Test]
+    public async Task GetPost_InvalidIdFormat_HandlesRequest()
+    {
+        // Arrange
+        var client = new RestClient(
+            "https://jsonplaceholder.typicode.com");
+
+        var request = new RestRequest("/posts/abc", Method.Get);
+        // Act
+        RestResponse response = await client.ExecuteAsync(request);
+
+
+        Assert.That(response.StatusCode,
+        Is.EqualTo(HttpStatusCode.NotFound));
+
     }
 }
