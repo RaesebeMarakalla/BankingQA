@@ -9,6 +9,7 @@ namespace BankingApp.Tests;
 public class ApiTests
 {
     [Test]
+    [Category("API")]
     public async Task GetPost_ExistingPost_ReturnsOk()
     {
         // Arrange
@@ -49,6 +50,8 @@ public class ApiTests
     }
 
     [Test]
+    [Category("API")]
+    [Category("Negative")]
     public async Task GetPost_NonExistingPost_ReturnsNotFound()
     {
         // Arrange
@@ -65,6 +68,7 @@ public class ApiTests
             Is.EqualTo(HttpStatusCode.NotFound));
     }
     [Test]
+    [Category("API")]
     public async Task CreatePost_ValidData_ReturnsCreated()
     {
         // Arrange
@@ -120,6 +124,8 @@ public class ApiTests
     }
 
     [Test]
+    [Category("API")]
+    [Category("Negative")]
     public async Task CreatePost_EmptyBody_ObservesApiResponse()
     {
         // Arrange
@@ -135,6 +141,8 @@ public class ApiTests
     }
 
     [Test]
+    [Category("API")]
+    [Category("Negative")]
     public async Task Get_InvalidEndpoint_ReturnsNotFound()
     {
         // Arrange
@@ -152,6 +160,8 @@ public class ApiTests
     }
 
     [Test]
+    [Category("API")]
+    [Category("Negative")]
     public async Task GetPost_InvalidIdFormat_HandlesRequest()
     {
         // Arrange
