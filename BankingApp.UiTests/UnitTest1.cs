@@ -235,5 +235,182 @@ public class Tests
 
     }
 
+    [Test]
+    public async Task ContinueShopping()
+    {
+        await page.GotoAsync("https://www.saucedemo.com/");
+        var usernameField = page.Locator("#user-name");
+        await usernameField.FillAsync("standard_user");
+        var passwordField = page.Locator("#password");
+        await passwordField.FillAsync("secret_sauce");
+        var loginButton = page.Locator("#login-button");
+        await loginButton.ClickAsync();
+        var addToCartButton = page.Locator(
+            "[data-test='add-to-cart-sauce-labs-backpack']");
+        await addToCartButton.ClickAsync();
+        var shoppingCart = page.Locator("[data-test='shopping-cart-link']");
+        await shoppingCart.ClickAsync();
+        await Expect(page).ToHaveURLAsync(
+            "https://www.saucedemo.com/cart.html");
+        var continueShoppingButton = page.Locator("[data-test='continue-shopping']");
+        await continueShoppingButton.ClickAsync();  
+        var inventoryPage = page.Locator(".inventory_list");
+        await Expect(inventoryPage).ToBeVisibleAsync();
+        var backpackItem = page.Locator(".inventory_item_name:has-text('Sauce Labs Backpack')");
+        await Expect(backpackItem).ToBeVisibleAsync();
+
+    }
+
+    [Test]
+    public async Task ViewBackpackDetails()
+    {
+        await page.GotoAsync("https://www.saucedemo.com/");
+        var usernameField = page.Locator("#user-name");
+        await usernameField.FillAsync("standard_user");
+        var passwordField = page.Locator("#password");
+        await passwordField.FillAsync("secret_sauce");
+        var loginButton = page.Locator("#login-button");
+        await loginButton.ClickAsync();
+        var backpackItem = page.Locator(".inventory_item_name:has-text('Sauce Labs Backpack')");
+        await backpackItem.ClickAsync();
+        await Expect(page).ToHaveURLAsync(
+            "https://www.saucedemo.com/inventory-item.html?id=4");
+        var backpackTitle = page.Locator(".inventory_details_name");
+        await Expect(backpackTitle).ToHaveTextAsync("Sauce Labs Backpack");
+        var backpackDescription = page.Locator(".inventory_details_desc");
+        await Expect(backpackDescription).ToHaveTextAsync(  
+            "carry.allTheThings() with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection.");
+        var backpackPrice = page.Locator(".inventory_details_price");
+        await Expect(backpackPrice).ToHaveTextAsync("$29.99");
+    }
+
+    [Test]
+    public async Task CompleteCheckout()
+    {
+        await page.GotoAsync("https://www.saucedemo.com/");
+        var usernameField = page.Locator("#user-name"); 
+        await usernameField.FillAsync("standard_user");
+        var passwordField = page.Locator("#password");
+        await passwordField.FillAsync("secret_sauce");
+        var loginButton = page.Locator("#login-button");
+        await loginButton.ClickAsync();     
+        var addToCartButton = page.Locator(
+            "[data-test='add-to-cart-sauce-labs-backpack']");
+        await addToCartButton.ClickAsync();
+        var shoppingCart = page.Locator("[data-test='shopping-cart-link']");    
+        await shoppingCart.ClickAsync();    
+        var checkoutButton = page.Locator("[data-test='checkout']");
+        await checkoutButton.ClickAsync();
+        var firstNameField = page.Locator("[data-test='firstName']");
+        await firstNameField.FillAsync("John");
+        var lastNameField = page.Locator("[data-test='lastName']");
+        await lastNameField.FillAsync("Doe");   
+        var postalCodeField = page.Locator("[data-test='postalCode']");
+        await postalCodeField.FillAsync("12345");
+        var continueButton = page.Locator("[data-test='continue']");    
+        await continueButton.ClickAsync();
+        var checkoutItem = page.Locator(".inventory_item_name");
+        await Expect(checkoutItem).ToHaveTextAsync("Sauce Labs Backpack");
+        var finishButton = page.Locator("[data-test='finish']");
+        await finishButton.ClickAsync();
+        var confirmationMessage = page.Locator(".complete-header");
+        await Expect(confirmationMessage).ToHaveTextAsync("Thank you for your order!");
+    }
+
+    [Test]
+    public async Task CheckoutWithMissingPostalCode()
+    {
+        await page.GotoAsync("https://www.saucedemo.com/");
+        var usernameField = page.Locator("#user-name");
+        await usernameField.FillAsync("standard_user");
+        var passwordField = page.Locator("#password");
+        await passwordField.FillAsync("secret_sauce");
+        var loginButton = page.Locator("#login-button");
+        await loginButton.ClickAsync();
+        var addToCartButton = page.Locator(
+            "[data-test='add-to-cart-sauce-labs-backpack']");
+        await addToCartButton.ClickAsync();
+        var shoppingCart = page.Locator("[data-test='shopping-cart-link']");    
+        await shoppingCart.ClickAsync();    
+        var checkoutButton = page.Locator("[data-test='checkout']");
+        await checkoutButton.ClickAsync();
+        var firstNameField = page.Locator("[data-test='firstName']");
+        await firstNameField.FillAsync("John");
+        var lastNameField = page.Locator("[data-test='lastName']");
+        await lastNameField.FillAsync("Doe");   
+        // Note: Postal code field is intentionally left empty
+        var continueButton = page.Locator("[data-test='continue']");    
+        await continueButton.ClickAsync();
+        var errorMessage = page.Locator("[data-test='error']");
+        await Expect(errorMessage).ToBeVisibleAsync();
+        await Expect(errorMessage).ToHaveTextAsync(
+            "Error: Postal Code is required");
+    }
+
+    [Test]
+    public async Task CheckoutWithMissingFirstName()
+    {
+        await page.GotoAsync("https://www.saucedemo.com/");
+        var usernameField = page.Locator("#user-name");
+        await usernameField.FillAsync("standard_user");
+        var passwordField = page.Locator("#password");
+        await passwordField.FillAsync("secret_sauce");  
+        var loginButton = page.Locator("#login-button");
+        await loginButton.ClickAsync();
+        var addToCartButton = page.Locator(
+            "[data-test='add-to-cart-sauce-labs-backpack']");
+        await addToCartButton.ClickAsync();
+        var shoppingCart = page.Locator("[data-test='shopping-cart-link']");    
+        await shoppingCart.ClickAsync();    
+        var checkoutButton = page.Locator("[data-test='checkout']");
+        await checkoutButton.ClickAsync();      
+        var lastNameField = page.Locator("[data-test='lastName']");
+        await lastNameField.FillAsync(""); 
+        var firstNameField = page.Locator("[data-test='firstName']");
+        await firstNameField.FillAsync(""); 
+        var postalCodeField = page.Locator("[data-test='postalCode']");
+        await postalCodeField.FillAsync("Doe"); 
+        var continueButton = page.Locator("[data-test='continue']");    
+        await continueButton.ClickAsync();
+        var errorMessage = page.Locator("[data-test='error']");
+        await Expect(errorMessage).ToBeVisibleAsync();
+        await Expect(errorMessage).ToHaveTextAsync(
+            "Error: First Name is required");
+
+    }
+
+    [Test]
+    public async Task CheckoutWithMissingLastName()
+    {
+        await page.GotoAsync("https://www.saucedemo.com/");
+        var usernameField = page.Locator("#user-name");
+        await usernameField.FillAsync("standard_user");
+        var passwordField = page.Locator("#password");
+        await passwordField.FillAsync("secret_sauce");
+        var loginButton = page.Locator("#login-button");
+        await loginButton.ClickAsync();
+        var addToCartButton = page.Locator(
+            "[data-test='add-to-cart-sauce-labs-backpack']");
+        await addToCartButton.ClickAsync();
+        var shoppingCart = page.Locator("[data-test='shopping-cart-link']");
+        await shoppingCart.ClickAsync();
+        var checkoutButton = page.Locator("[data-test='checkout']");
+        await checkoutButton.ClickAsync();
+        var firstNameField = page.Locator("[data-test='firstName']");
+        await firstNameField.FillAsync("John");
+        var lastNameField = page.Locator("[data-test='lastName']");
+        await lastNameField.FillAsync("");
+        var postalCodeField = page.Locator("[data-test='postalCode']");
+        await postalCodeField.FillAsync("12345");
+        var continueButton = page.Locator("[data-test='continue']");
+        await continueButton.ClickAsync();
+        var errorMessage = page.Locator("[data-test='error']");
+        await Expect(errorMessage).ToBeVisibleAsync();
+        await Expect(errorMessage).ToHaveTextAsync(
+            "Error: Last Name is required");
+            
+
+    }
+
 
 }
